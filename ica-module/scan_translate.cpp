@@ -257,6 +257,10 @@ Params TranslateScanParams(const ScanRequest& req, const ScanLimits& limits) {
       // Center using request_dpi (the scale req.area_* was computed at), so the
       // requested width and the sensor width always share one dpi scale.
       x0 = CenteredAdfX0(AdfSensorWidthAtDpi(request_dpi), width);
+      // The constant above is the A3 J6920DW's feeder width. RunScan replaces
+      // x0 with the centering inside the width the device actually offers, so
+      // narrower (A4) feeders are framed correctly too.
+      p.center_x_in_offer = true;
     }
     p.area = Area{x0, req.area_y0, x0 + width, req.area_y1};
   } else {

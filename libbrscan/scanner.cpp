@@ -1310,6 +1310,15 @@ void ApplyOfferAreaFallback(const Offer& offer, Params* exec_params) {
     int width = offer.width_px;
     if (width >= 16) width -= width % 16;
     exec_params->area = Area{0, 0, width, offer.height_px};
+    return;
+  }
+  // Params::center_x_in_offer: re-center a caller-supplied area within the
+  // offered width (the feeder center-registers pages; see types.h). Width and
+  // vertical extent are kept; a window as wide as the offer starts at 0.
+  if (exec_params->center_x_in_offer && offer.width_px > 0) {
+    const int width = a.x1 - a.x0;
+    const int x0 = width >= offer.width_px ? 0 : (offer.width_px - width) / 2;
+    exec_params->area = Area{x0, a.y0, x0 + width, a.y1};
   }
 }
 

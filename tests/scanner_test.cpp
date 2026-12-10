@@ -547,6 +547,57 @@ TEST(RunScan, FullAreaFallbackAlignsOfferedWidthTo16) {
       << "the raw 210-px width must never reach the wire";
 }
 
+// Params::center_x_in_offer re-centers a caller-supplied window inside the
+// width the ESC I offer grants (the feeder center-registers pages, and its width
+// is model-specific). A 1648-px A4 window at 200 dpi offered 1696 px wide starts
+// at (1696-1648)/2 = 24, whatever x0 the caller had computed.
+TEST(RunScan, CenterXInOfferRecentersWithinOfferedWidth) {
+  brscan::FakeTransport t;
+  QueuePreamble(&t);
+  t.QueueRead(EncodeOfferFrame("200,200,2,292,1696,427,2339,"));
+
+  brscan::Params params = ColorParams();
+  params.area = brscan::Area{333, 0, 1981, 2339};  // A3-feeder centering.
+  params.center_x_in_offer = true;
+  std::vector<brscan::ScanResult> pages;
+  brscan::RunScan(t, params, &pages);  // Status/pages irrelevant here.
+
+  brscan::Params expected = params;
+  expected.area = brscan::Area{24, 0, 24 + 1648, 2339};
+  EXPECT_TRUE(Contains(t.written(), brscan::EncodeExecute(expected)));
+}
+
+// A window as wide as (or wider than) the offer is corner-registered at 0.
+TEST(RunScan, CenterXInOfferFullWidthStartsAtZero) {
+  brscan::FakeTransport t;
+  QueuePreamble(&t);
+  t.QueueRead(EncodeOfferFrame("300,300,2,292,2496,427,3500,"));
+
+  brscan::Params params = ColorParams();
+  params.area = brscan::Area{100, 0, 2596, 3500};
+  params.center_x_in_offer = true;
+  std::vector<brscan::ScanResult> pages;
+  brscan::RunScan(t, params, &pages);
+
+  brscan::Params expected = params;
+  expected.area = brscan::Area{0, 0, 2496, 3500};
+  EXPECT_TRUE(Contains(t.written(), brscan::EncodeExecute(expected)));
+}
+
+// Without the flag a caller-supplied area reaches the wire unchanged.
+TEST(RunScan, CallerAreaUnchangedWithoutCenterFlag) {
+  brscan::FakeTransport t;
+  QueuePreamble(&t);
+  t.QueueRead(EncodeOfferFrame("200,200,2,292,1696,427,2339,"));
+
+  brscan::Params params = ColorParams();
+  params.area = brscan::Area{333, 0, 1981, 2339};
+  std::vector<brscan::ScanResult> pages;
+  brscan::RunScan(t, params, &pages);
+
+  EXPECT_TRUE(Contains(t.written(), brscan::EncodeExecute(params)));
+}
+
 TEST(RunScan, GrayFlatbedRoundTrips) {
   brscan::FakeTransport t;
   QueuePreamble(&t);

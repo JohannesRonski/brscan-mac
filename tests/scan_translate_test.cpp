@@ -271,6 +271,7 @@ TEST(TranslateScanParamsTest, FlatbedAreaNotRecenteredWidthAlignedTo16) {
   EXPECT_EQ(p.area.y0, 0);
   EXPECT_EQ(p.area.y1, 3300);
   EXPECT_EQ((p.area.x1 - p.area.x0) % 16, 0);
+  EXPECT_FALSE(p.center_x_in_offer);  // The glass is corner-registered.
 }
 
 // An ADF request re-centers the requested width horizontally in the sensor,
@@ -294,6 +295,8 @@ TEST(TranslateScanParamsTest, AdfAreaIsCenteredInSensor) {
   EXPECT_EQ(p.area.x1, 480 + 2512);  // Width preserved.
   EXPECT_EQ(p.area.y0, 0);           // Vertical bounds untouched.
   EXPECT_EQ(p.area.y1, 3253);
+  // RunScan re-centers in the device's offered feeder width (model-specific).
+  EXPECT_TRUE(p.center_x_in_offer);
 }
 
 // A non-zero requested offset does not survive ADF centering: the window is
