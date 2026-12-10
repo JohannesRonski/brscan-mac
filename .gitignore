@@ -5,3 +5,6 @@ reference/
 scratchpad/
 *.dmg
 .DS_Store
+build-release/
+dist/
+backup/

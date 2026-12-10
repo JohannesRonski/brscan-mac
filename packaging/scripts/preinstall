@@ -1,0 +1,23 @@
+#!/bin/bash
+# Runs as root before the payload is installed.
+#
+# Brother's own Intel-only "Brother Scanner.app" ICA driver claims the same
+# devices; with both present icdd may launch the wrong one. Move it aside
+# (never delete it) so the user can restore it with packaging/uninstall.sh.
+set -u
+
+DEVICES="/Library/Image Capture/Devices"
+BACKUP="/Library/Application Support/brscan-mac/backup"
+
+if [[ -d "${DEVICES}/Brother Scanner.app" ]]; then
+  mkdir -p "${BACKUP}"
+  if [[ -e "${BACKUP}/Brother Scanner.app" ]]; then
+    rm -rf "${DEVICES}/Brother Scanner.app"
+  else
+    mv "${DEVICES}/Brother Scanner.app" "${BACKUP}/"
+  fi
+fi
+
+# Replace any previous install cleanly.
+rm -rf "${DEVICES}/BrScan Mac ICA.app"
+exit 0

@@ -33,6 +33,18 @@ target_include_directories(brscan PRIVATE libbrscan)
 # pkg-config rather than assuming a fixed prefix.
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(TURBOJPEG REQUIRED libturbojpeg)
+
+# Static libturbojpeg for redistributable builds (the .pkg installer): the
+# installed ICA module and CLI must not depend on a Homebrew/MacPorts dylib
+# that may be missing on the target Mac.
+option(BRSCAN_STATIC_TURBOJPEG "Link libturbojpeg statically" OFF)
+if(BRSCAN_STATIC_TURBOJPEG)
+  find_library(TURBOJPEG_STATIC_LIB NAMES libturbojpeg.a
+               HINTS ${TURBOJPEG_LIBRARY_DIRS} REQUIRED NO_DEFAULT_PATH)
+  set(TURBOJPEG_LIBRARIES ${TURBOJPEG_STATIC_LIB})
+  message(STATUS "libturbojpeg: static ${TURBOJPEG_STATIC_LIB}")
+endif()
+
 target_include_directories(brscan PRIVATE ${TURBOJPEG_INCLUDE_DIRS})
 target_link_libraries(brscan PRIVATE ${TURBOJPEG_LIBRARIES})
 target_link_directories(brscan PRIVATE ${TURBOJPEG_LIBRARY_DIRS})
