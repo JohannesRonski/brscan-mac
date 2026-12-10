@@ -13,7 +13,7 @@ fi
 DEVICES="/Library/Image Capture/Devices"
 BACKUP="/Library/Application Support/brscan-mac/backup"
 
-pkill -f "BrScan Mac ICA" 2>/dev/null || true
+pkill -x "BrScan Mac ICA" 2>/dev/null || true
 rm -rf "${DEVICES}/BrScan Mac ICA.app"
 rm -f /usr/local/bin/brscan-cli
 

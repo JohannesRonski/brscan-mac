@@ -4,7 +4,7 @@
 set -u
 
 # Stop any running copy of the old module.
-pkill -f "BrScan Mac ICA" 2>/dev/null || true
+pkill -x "BrScan Mac ICA" 2>/dev/null || true
 
 # icdd caches per-device state that can keep a device bound to the old driver.
 CONSOLE_USER="$(stat -f %Su /dev/console 2>/dev/null || true)"
