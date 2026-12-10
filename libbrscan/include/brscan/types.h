@@ -64,6 +64,12 @@ struct Params {
   bool button_flow = false;
   bool remove_background = false;    // G= in the button ESC X.
   int remove_background_level = 0;   // L= in the button ESC X (0/64/128/192).
+  // When set (ADF scans), RunScan re-centers the requested area horizontally
+  // within the width the ESC I offer grants: x0 = (offer width - area width)/2.
+  // The feeder center-registers pages within its own width, which differs by
+  // model (A3 J6920DW: 3472 px@300; A4 models are much narrower), so the
+  // device's offer is the source of truth rather than a fixed constant.
+  bool center_x_in_offer = false;
 };
 
 // The scanner's granted-parameters reply to ESC I, decoded from the
