@@ -1,5 +1,29 @@
 # brscan-mac
 
+> **About this fork.** This is a fork of
+> [tthoma24/brscan-mac](https://github.com/tthoma24/brscan-mac) that adds:
+>
+> - Support for the **Brother MFC-J870DW** (A4).
+> - ADF framing based on the feeder width the device reports, so pages from
+>   narrower A4 feeders are no longer shifted.
+> - A **one-click installer** (`.pkg`, see
+>   [Releases](https://github.com/JohannesRonski/brscan-mac/releases)). It needs
+>   no Homebrew, and it moves Brother's old Intel driver aside as a backup.
+>
+> **Install:** download the `.pkg` from Releases. It is not notarized, so
+> right-click → **Open** the first time. The scanner then shows up in Image
+> Capture, Preview and NAPS2 (driver "Apple").
+>
+> **NAPS2:** set *Profile → Advanced → Apple transfer mode* to **File**. With
+> the default (memory) transfer, NAPS2 receives no pages yet.
+>
+> **Uninstall:** `sudo packaging/uninstall.sh` from a checkout. It removes the
+> module and restores Brother's original driver if the installer had backed it
+> up.
+>
+> **Build the installer yourself:** `brew install cmake pkgconf jpeg-turbo`, then
+> `packaging/build-pkg.sh <version>` → `dist/brscan-mac-<version>.pkg`.
+
 Native Apple Silicon scanning for older Brother network multifunction
 printers that predate driverless AirScan (eSCL).
 
